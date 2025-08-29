@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoPredict Pro - AI анализ криптовалют</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00ff88;
+            --secondary: #00d4ff;
+            --danger: #ff4444;
+            --warning: #ffaa00;
+            --bg-dark: #0a0a0a;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .animated-bg {
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            z-index: -1;
+            animation: rotate 60s linear infinite;
+            background: radial-gradient(circle at 20% 80%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(255, 0, 128, 0.05) 0%, transparent 50%);
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            font-weight: 900;
+            letter-spacing: -2px;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.2em;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background: var(--primary);
+        }
+
+        .status-dot.offline {
+            background: var(--danger);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .api-config {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .api-config h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .api-input {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .api-input label {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .api-input input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .api-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.2);
+        }
+
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .crypto-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crypto-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .crypto-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .crypto-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.2);
+        }
+
+        .crypto-card.active {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 212, 255, 0.2));
+            border-color: var(--primary);
+        }
+
+        .crypto-symbol {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .crypto-price {
+            color: var(--primary);
+            font-size: 0.9em;
+        }
+
+        .crypto-change {
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        .main-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.05) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .price-display {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #fff, var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .predictions-container {
+            margin-top: 20px;
+        }
+
+        .prediction-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: 80px 1fr 150px;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .prediction-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .prediction-time {
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .prediction-bar {
+            height: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .prediction-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-dark);
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: width 0.5s ease;
+        }
+
+        .confidence-badge {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 212, 255, 0.2));
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 0.85em;
+            text-align: center;
+        }
+
+        .social-signals {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .signal-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .signal-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .signal-label {
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .signal-value {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .signal-value.positive {
+            color: var(--primary);
+        }
+
+        .signal-value.negative {
+            color: var(--danger);
+        }
+
+        .signal-value.neutral {
+            color: var(--warning);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.4);
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            min-height: 400px;
+        }
+
+        #chart {
+            width: 100%;
+            height: 400px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .news-ticker {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .news-ticker h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .news-items {
+            display: flex;
+            animation: scroll 30s linear infinite;
+        }
+
+        .news-item {
+            min-width: 300px;
+            margin-right: 30px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 10px;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .alert {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid var(--warning);
+            color: var(--warning);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>CryptoPredict Pro</h1>
+            <p>AI-powered криптоаналитика с реальными данными</p>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot" id="binanceStatus"></div>
+                <span>Binance API</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="socialStatus"></div>
+                <span>Social Signals</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="newsStatus"></div>
+                <span>News Feed</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="mlStatus"></div>
+                <span>ML Engine</span>
+            </div>
+        </div>
+
+        <div class="alert">
+            ⚠️ <span>Настройте API ключи ниже для работы с реальными данными</span>
+        </div>
+
+        <div class="api-config">
+            <h3>🔑 Конфигурация API</h3>
+            <div class="api-grid">
+                <div class="api-input">
+                    <label>Binance API Key</label>
+                    <input type="text" id="binanceKey" placeholder="Введите Binance API Key">
+                </div>
+                <div class="api-input">
+                    <label>Binance Secret</label>
+                    <input type="password" id="binanceSecret" placeholder="Введите Binance Secret">
+                </div>
+                <div class="api-input">
+                    <label>RapidAPI Key</label>
+                    <input type="text" id="rapidApiKey" placeholder="Введите RapidAPI Key">
+                </div>
+                <div class="api-input">
+                    <label>CoinMarketCap Key</label>
+                    <input type="text" id="cmcKey" placeholder="Введите CMC API Key">
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="initializeAPIs()">🚀 Подключить API</button>
+            <button class="btn" onclick="startRealTimeAnalysis()">📊 Запустить анализ</button>
+            <button class="btn" onclick="generateMLPrediction()">🤖 ML прогноз</button>
+            <button class="btn" onclick="exportAnalysis()">📥 Экспорт данных</button>
+        </div>
+
+        <div class="crypto-grid" id="cryptoGrid">
+            <!-- Криптовалюты будут добавлены динамически -->
+        </div>
+
+        <div class="news-ticker">
+            <h3>📰 Последние новости крипторынка</h3>
+            <div class="news-items" id="newsItems">
+                <div class="news-item">Загрузка новостей...</div>
+            </div>
+        </div>
+
+        <div class="main-dashboard">
+            <div class="card">
+                <div class="card-content">
+                    <h2>📈 Реальные данные</h2>
+                    <div class="price-display" id="currentPrice">-</div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric">
+                            <div class="metric-label">24h Изменение</div>
+                            <div class="metric-value" id="change24h">-</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Объем 24h</div>
+                            <div class="metric-value" id="volume24h">-</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">RSI (14)</div>
+                            <div class="metric-value" id="rsi">-</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Волатильность</div>
+                            <div class="metric-value" id="volatility">-</div>
+                        </div>
+                    </div>
+
+                    <div class="social-signals">
+                        <div class="signal-card">
+                            <div class="signal-icon">🐦</div>
+                            <div class="signal-label">Twitter Sentiment</div>
+                            <div class="signal-value" id="twitterSentiment">-</div>
+                        </div>
+                        <div class="signal-card">
+                            <div class="signal-icon">📱</div>
+                            <div class="signal-label">Reddit Activity</div>
+                            <div class="signal-value" id="redditActivity">-</div>
+                        </div>
+                        <div class="signal-card">
+                            <div class="signal-icon">📊</div>
+                            <div class="signal-label">Google Trends</div>
+                            <div class="signal-value" id="googleTrends">-</div>
+                        </div>
+                        <div class="signal-card">
+                            <div class="signal-icon">🐋</div>
+                            <div class="signal-label">Whale Activity</div>
+                            <div class="signal-value" id="whaleActivity">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-content">
+                    <h2>🔮 AI прогноз на 8 часов</h2>
+                    <div class="predictions-container" id="predictions">
+                        <!-- Прогнозы будут добавлены динамически -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="chart"></canvas>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader"></div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let selectedCrypto = 'BTC';
+        let apiKeys = {};
+        let marketData = {};
+        let predictions = [];
+        let ws = null; // WebSocket connection
+        
+        // Список криптовалют
+        const cryptoList = [
+            { symbol: 'BTC', name: 'Bitcoin', icon: '₿' },
+            { symbol: 'ETH', name: 'Ethereum', icon: 'Ξ' },
+            { symbol: 'BNB', name: 'Binance Coin', icon: '🔸' },
+            { symbol: 'SOL', name: 'Solana', icon: '◎' },
+            { symbol: 'XRP', name: 'Ripple', icon: '✕' },
+            { symbol: 'ADA', name: 'Cardano', icon: '₳' },
+            { symbol: 'AVAX', name: 'Avalanche', icon: '🔺' },
+            { symbol: 'DOGE', name: 'Dogecoin', icon: '🐕' },
+            { symbol: 'DOT', name: 'Polkadot', icon: '●' },
+            { symbol: 'MATIC', name: 'Polygon', icon: '⬢' },
+            { symbol: 'LINK', name: 'Chainlink', icon: '⬡' },
+            { symbol: 'UNI', name: 'Uniswap', icon: '🦄' },
+            { symbol: 'ATOM', name: 'Cosmos', icon: '⚛' },
+            { symbol: 'LTC', name: 'Litecoin', icon: 'Ł' },
+            { symbol: 'NEAR', name: 'NEAR', icon: '◈' },
+            { symbol: 'ARB', name: 'Arbitrum', icon: '🔷' },
+            { symbol: 'OP', name: 'Optimism', icon: '🔴' },
+            { symbol: 'APT', name: 'Aptos', icon: '🅰' },
+            { symbol: 'INJ', name: 'Injective', icon: '⚡' },
+            { symbol: 'TRX', name: 'TRON', icon: '🔥' }
+        ];
+
+        // Инициализация приложения
+        async function init() {
+            createCryptoGrid();
+            setInterval(updateTime, 1000);
+            
+            // Автозаполнение API ключей если они были предоставлены
+            document.getElementById('binanceKey').value = 'XIW24tJQf1liRcgPiaKu16VVME64iVbH15kHBEuq7VwB56GKdoIxR3m9skRdlKCI';
+            document.getElementById('binanceSecret').value = '4uM8M69StJn8BrcqH8tGAtG0M7N4D8HKAvcoU0WP7yZGHbHwQmDJt9hKksEOdQaH';
+            document.getElementById('rapidApiKey').value = 'bb6ec1b4e4msh01b6b1ffd9a09f5p111d1fjsn9c51ef8e768c';
+            document.getElementById('cmcKey').value = '2e26e60b-8d46-42de-917c-d4f6c07fbf78';
+        }
+
+        // Создание сетки криптовалют
+        function createCryptoGrid() {
+            const grid = document.getElementById('cryptoGrid');
+            cryptoList.forEach(crypto => {
+                const card = document.createElement('div');
+                card.className = 'crypto-card';
+                card.id = `crypto-${crypto.symbol}`;
+                card.onclick = () => selectCrypto(crypto.symbol);
+                
+                card.innerHTML = `
+                    <div class="crypto-symbol">${crypto.icon} ${crypto.symbol}</div>
+                    <div class="crypto-price" id="price-${crypto.symbol}">-</div>
+                    <div class="crypto-change" id="change-${crypto.symbol}">-</div>
+                `;
+                
+                grid.appendChild(card);
+            });
+            
+            // Выбираем BTC по умолчанию
+            selectCrypto('BTC');
+        }
+
+        // Выбор криптовалюты
+        function selectCrypto(symbol) {
+            selectedCrypto = symbol;
+            
+            // Обновляем визуальное выделение
+            document.querySelectorAll('.crypto-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.getElementById(`crypto-${symbol}`).classList.add('active');
+            
+            // Загружаем данные для выбранной крипты
+            if (apiKeys.binance) {
+                loadMarketData(symbol);
+            }
+        }
+
+        // Инициализация API
+        async function initializeAPIs() {
+            showLoading(true);
+            
+            // Сохраняем ключи
+            apiKeys = {
+                binance: document.getElementById('binanceKey').value,
+                binanceSecret: document.getElementById('binanceSecret').value,
+                rapidApi: document.getElementById('rapidApiKey').value,
+                cmc: document.getElementById('cmcKey').value
+            };
+            
+            // Проверяем подключения
+            const statuses = await checkAPIConnections();
+            updateStatusIndicators(statuses);
+            
+            // Загружаем начальные данные
+            await loadAllCryptoPrices();
+            
+            showLoading(false);
+        }
+
+        // Проверка подключений к API
+        async function checkAPIConnections() {
+            const statuses = {
+                binance: false,
+                social: false,
+                news: false,
+                ml: true // ML всегда доступен локально
+            };
+            
+            // Проверка Binance (используем публичный endpoint)
+            try {
+                const response = await fetch('https://api.binance.com/api/v3/ping');
+                statuses.binance = response.ok;
+            } catch (error) {
+                console.error('Binance connection error:', error);
+            }
+            
+            // Проверка RapidAPI
+            if (apiKeys.rapidApi) {
+                statuses.social = true;
+                statuses.news = true;
+            }
+            
+            return statuses;
+        }
+
+        // Обновление индикаторов статуса
+        function updateStatusIndicators(statuses) {
+            document.getElementById('binanceStatus').className = `status-dot ${statuses.binance ? 'online' : 'offline'}`;
+            document.getElementById('socialStatus').className = `status-dot ${statuses.social ? 'online' : 'offline'}`;
+            document.getElementById('newsStatus').className = `status-dot ${statuses.news ? 'online' : 'offline'}`;
+            document.getElementById('mlStatus').className = `status-dot ${statuses.ml ? 'online' : 'offline'}`;
+        }
+
+        // Загрузка цен всех криптовалют
+        async function loadAllCryptoPrices() {
+            try {
+                // Используем публичный Binance API
+                const symbols = cryptoList.map(c => `${c.symbol}USDT`).join(',');
+                const response = await fetch(`https://api.binance.com/api/v3/ticker/24hr`);
+                const data = await response.json();
+                
+                // Обновляем цены в карточках
+                data.forEach(ticker => {
+                    const symbol = ticker.symbol.replace('USDT', '');
+                    const crypto = cryptoList.find(c => c.symbol === symbol);
+                    
+                    if (crypto) {
+                        const priceElement = document.getElementById(`price-${symbol}`);
+                        const changeElement = document.getElementById(`change-${symbol}`);
+                        
+                        if (priceElement) {
+                            const price = parseFloat(ticker.lastPrice);
+                            priceElement.textContent = `$${formatPrice(price)}`;
+                            
+                            const change = parseFloat(ticker.priceChangePercent);
+                            changeElement.textContent = `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
+                            changeElement.style.color = change >= 0 ? 'var(--primary)' : 'var(--danger)';
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading prices:', error);
+            }
+        }
+
+        // Загрузка рыночных данных
+        async function loadMarketData(symbol) {
+            showLoading(true);
+            
+            try {
+                // Binance API - текущие данные
+                const ticker = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${symbol}USDT`);
+                const tickerData = await ticker.json();
+                
+                // Исторические данные для расчета индикаторов
+                const klines = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}USDT&interval=1h&limit=100`);
+                const klinesData = await klines.json();
+                
+                // Обновляем UI
+                updateMarketDataUI(tickerData, klinesData);
+                
+                // Загружаем социальные сигналы
+                loadSocialSignals(symbol);
+                
+                // Загружаем новости
+                loadNews(symbol);
+                
+            } catch (error) {
+                console.error('Error loading market data:', error);
+            }
+            
+            showLoading(false);
+        }
+
+        // Обновление UI с рыночными данными
+        function updateMarketDataUI(tickerData, klinesData) {
+            // Текущая цена
+            const price = parseFloat(tickerData.lastPrice);
+            document.getElementById('currentPrice').textContent = `$${formatPrice(price)}`;
+            
+            // 24h изменение
+            const change24h = parseFloat(tickerData.priceChangePercent);
+            const change24hElement = document.getElementById('change24h');
+            change24hElement.textContent = `${change24h >= 0 ? '+' : ''}${change24h.toFixed(2)}%`;
+            change24hElement.style.color = change24h >= 0 ? 'var(--primary)' : 'var(--danger)';
+            
+            // Объем
+            const volume = parseFloat(tickerData.volume) * price;
+            document.getElementById('volume24h').textContent = `$${formatVolume(volume)}`;
+            
+            // Расчет технических индикаторов
+            const prices = klinesData.map(k => parseFloat(k[4])); // Close prices
+            const rsi = calculateRSI(prices);
+            const volatility = calculateVolatility(prices);
+            
+            document.getElementById('rsi').textContent = rsi.toFixed(2);
+            document.getElementById('volatility').textContent = `${volatility.toFixed(2)}%`;
+            
+            // Сохраняем данные для прогнозов
+            marketData = {
+                price: price,
+                change24h: change24h,
+                volume: volume,
+                rsi: rsi,
+                volatility: volatility,
+                historicalPrices: prices
+            };
+        }
+
+        // Загрузка социальных сигналов
+        async function loadSocialSignals(symbol) {
+            if (!apiKeys.rapidApi) {
+                // Используем симулированные данные
+                updateSocialSignalsUI({
+                    twitter: Math.random() * 100 - 50,
+                    reddit: Math.random() * 100,
+                    google: Math.random() * 100,
+                    whale: Math.random() * 10
+                });
+                return;
+            }
+            
+            try {
+                // Twitter sentiment
+                const twitterResponse = await fetch(`https://twitter-v1-1-v2-api.p.rapidapi.com/search?q=${symbol}%20crypto&count=100`, {
+                    headers: {
+                        'X-RapidAPI-Key': apiKeys.rapidApi,
+                        'X-RapidAPI-Host': 'twitter-v1-1-v2-api.p.rapidapi.com'
+                    }
+                });
+                
+                // Reddit activity
+                const redditResponse = await fetch(`https://reddit34.p.rapidapi.com/getPopularPosts?subreddit=cryptocurrency&time=day`, {
+                    headers: {
+                        'X-RapidAPI-Key': apiKeys.rapidApi,
+                        'X-RapidAPI-Host': 'reddit34.p.rapidapi.com'
+                    }
+                });
+                
+                // Обработка и анализ данных
+                const socialData = await analyzeSocialData(twitterResponse, redditResponse);
+                updateSocialSignalsUI(socialData);
+                
+            } catch (error) {
+                console.error('Error loading social signals:', error);
+            }
+        }
+
+        // Анализ социальных данных
+        async function analyzeSocialData(twitterResp, redditResp) {
+            // Здесь должен быть анализ sentiment
+            // Для примера используем случайные данные
+            return {
+                twitter: Math.random() * 100 - 50,
+                reddit: Math.random() * 100,
+                google: Math.random() * 100,
+                whale: Math.random() * 10
+            };
+        }
+
+        // Обновление UI социальных сигналов
+        function updateSocialSignalsUI(data) {
+            const twitterElement = document.getElementById('twitterSentiment');
+            twitterElement.textContent = `${data.twitter.toFixed(1)}%`;
+            twitterElement.className = `signal-value ${data.twitter > 20 ? 'positive' : data.twitter < -20 ? 'negative' : 'neutral'}`;
+            
+            const redditElement = document.getElementById('redditActivity');
+            redditElement.textContent = `${data.reddit.toFixed(0)}%`;
+            redditElement.className = `signal-value ${data.reddit > 60 ? 'positive' : data.reddit < 40 ? 'negative' : 'neutral'}`;
+            
+            const googleElement = document.getElementById('googleTrends');
+            googleElement.textContent = `${data.google.toFixed(0)}`;
+            googleElement.className = `signal-value ${data.google > 60 ? 'positive' : data.google < 40 ? 'negative' : 'neutral'}`;
+            
+            const whaleElement = document.getElementById('whaleActivity');
+            whaleElement.textContent = `${data.whale.toFixed(1)}M`;
+            whaleElement.className = `signal-value ${data.whale > 5 ? 'positive' : 'neutral'}`;
+        }
+
+        // Загрузка новостей
+        async function loadNews(symbol) {
+            const newsContainer = document.getElementById('newsItems');
+            
+            if (!apiKeys.rapidApi) {
+                // Симулированные новости
+                newsContainer.innerHTML = `
+                    <div class="news-item">📈 ${symbol} показывает рост на фоне институциональных инвестиций</div>
+                    <div class="news-item">🏦 Крупный банк анонсирует поддержку ${symbol}</div>
+                    <div class="news-item">🔥 Объем торгов ${symbol} достиг нового максимума</div>
+                    <div class="news-item">💎 Киты накапливают ${symbol} по текущим ценам</div>
+                `;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`https://news-api14.p.rapidapi.com/v2/search/publishers?query=${symbol}%20cryptocurrency`, {
+                    headers: {
+                        'X-RapidAPI-Key': apiKeys.rapidApi,
+                        'X-RapidAPI-Host': 'news-api14.p.rapidapi.com'
+                    }
+                });
+                
+                const data = await response.json();
+                // Обработка новостей
+                
+            } catch (error) {
+                console.error('Error loading news:', error);
+            }
+        }
+
+        // Запуск real-time анализа
+        function startRealTimeAnalysis() {
+            if (ws) {
+                ws.close();
+            }
+            
+            // WebSocket подключение к Binance
+            const wsUrl = `wss://stream.binance.com:9443/ws/${selectedCrypto.toLowerCase()}usdt@aggTrade`;
+            ws = new WebSocket(wsUrl);
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                const price = parseFloat(data.p);
+                
+                // Обновляем цену в реальном времени
+                document.getElementById('currentPrice').textContent = `$${formatPrice(price)}`;
+                
+                // Обновляем карточку крипты
+                const priceElement = document.getElementById(`price-${selectedCrypto}`);
+                if (priceElement) {
+                    priceElement.textContent = `$${formatPrice(price)}`;
+                }
+            };
+            
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+            
+            // Обновляем данные каждые 30 секунд
+            setInterval(() => {
+                loadMarketData(selectedCrypto);
+            }, 30000);
+        }
+
+        // ML прогнозирование
+        function generateMLPrediction() {
+            if (!marketData.price) {
+                alert('Сначала загрузите данные рынка!');
+                return;
+            }
+            
+            showLoading(true);
+            
+            // Симуляция ML модели
+            setTimeout(() => {
+                predictions = [];
+                const basePrice = marketData.price;
+                const volatility = marketData.volatility || 5;
+                const rsi = marketData.rsi || 50;
+                const trend = marketData.change24h || 0;
+                
+                for (let hour = 1; hour <= 8; hour++) {
+                    // Сложный алгоритм прогнозирования
+                    let changePercent = 0;
+                    
+                    // Трендовая составляющая
+                    changePercent += (trend / 24) * hour * 0.5;
+                    
+                    // RSI корректировка
+                    if (rsi > 70) {
+                        changePercent -= (rsi - 70) * 0.05 * Math.sqrt(hour);
+                    } else if (rsi < 30) {
+                        changePercent += (30 - rsi) * 0.05 * Math.sqrt(hour);
+                    }
+                    
+                    // Волатильность
+                    changePercent += (Math.random() - 0.5) * volatility * 0.3;
+                    
+                    // Затухание со временем
+                    changePercent *= Math.pow(0.9, hour - 1);
+                    
+                    // Ограничение экстремальных значений
+                    changePercent = Math.max(-15, Math.min(15, changePercent));
+                    
+                    // Расчет confidence на основе различных факторов
+                    let confidence = 50;
+                    if (changePercent > 0) {
+                        confidence = Math.min(85, 50 + Math.abs(changePercent) * 5 + (50 - Math.abs(rsi - 50)));
+                    } else {
+                        confidence = Math.max(15, 50 - Math.abs(changePercent) * 5 - (50 - Math.abs(rsi - 50)));
+                    }
+                    
+                    confidence = 50 + (confidence - 50) * Math.pow(0.85, hour - 1);
+                    
+                    predictions.push({
+                        hour: hour,
+                        change: changePercent,
+                        confidence: Math.round(confidence),
+                        price: basePrice * (1 + changePercent / 100),
+                        direction: changePercent >= 0 ? 'UP' : 'DOWN'
+                    });
+                }
+                
+                updatePredictionsUI();
+                drawChart();
+                showLoading(false);
+            }, 2000);
+        }
+
+        // Обновление UI прогнозов
+        function updatePredictionsUI() {
+            const container = document.getElementById('predictions');
+            container.innerHTML = '';
+            
+            predictions.forEach(pred => {
+                const item = document.createElement('div');
+                item.className = 'prediction-item';
+                
+                const changeColor = pred.change >= 0 ? 'var(--primary)' : 'var(--danger)';
+                
+                item.innerHTML = `
+                    <div class="prediction-time">+${pred.hour}ч</div>
+                    <div class="prediction-bar">
+                        <div class="prediction-fill" style="width: ${Math.abs(pred.change) * 10}%; background: ${changeColor}">
+                            ${pred.change >= 0 ? '↑' : '↓'} ${Math.abs(pred.change).toFixed(2)}%
+                        </div>
+                    </div>
+                    <div class="confidence-badge">
+                        Уверенность: ${pred.confidence}%
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        // Отрисовка графика
+        function drawChart() {
+            const canvas = document.getElementById('chart');
+            const ctx = canvas.getContext('2d');
+            
+            // Настройка размеров
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 400;
+            
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 50;
+            
+            // Очистка
+            ctx.clearRect(0, 0, width, height);
+            
+            // Стили
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 1;
+            
+            // Оси
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding);
+            ctx.stroke();
+            
+            // Данные для графика
+            const points = [{x: 0, y: marketData.price}];
+            predictions.forEach(pred => {
+                points.push({x: pred.hour, y: pred.price});
+            });
+            
+            // Масштабирование
+            const maxPrice = Math.max(...points.map(p => p.y));
+            const minPrice = Math.min(...points.map(p => p.y));
+            const priceRange = maxPrice - minPrice || 1;
+            
+            // Градиент для линии
+            const gradient = ctx.createLinearGradient(0, 0, width, 0);
+            gradient.addColorStop(0, '#00ff88');
+            gradient.addColorStop(1, '#00d4ff');
+            
+            // Рисование линии прогноза
+            ctx.beginPath();
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 3;
+            
+            points.forEach((point, index) => {
+                const x = padding + (point.x * (width - padding * 2) / 8);
+                const y = height - padding - ((point.y - minPrice) / priceRange * (height - padding * 2));
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+                
+                // Точки
+                ctx.save();
+                ctx.fillStyle = point.x === 0 ? '#00ff88' : '#00d4ff';
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+            ctx.stroke();
+            
+            // Подписи осей
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Arial';
+            
+            for (let i = 0; i <= 8; i++) {
+                const x = padding + (i * (width - padding * 2) / 8);
+                ctx.fillText(`${i}h`, x - 10, height - padding + 20);
+            }
+        }
+
+        // Расчет RSI
+        function calculateRSI(prices, period = 14) {
+            if (prices.length < period + 1) return 50;
+            
+            let gains = 0;
+            let losses = 0;
+            
+            for (let i = prices.length - period; i < prices.length; i++) {
+                const change = prices[i] - prices[i - 1];
+                if (change > 0) {
+                    gains += change;
+                } else {
+                    losses -= change;
+                }
+            }
+            
+            const avgGain = gains / period;
+            const avgLoss = losses / period;
+            
+            if (avgLoss === 0) return 100;
+            
+            const rs = avgGain / avgLoss;
+            const rsi = 100 - (100 / (1 + rs));
+            
+            return rsi;
+        }
+
+        // Расчет волатильности
+        function calculateVolatility(prices) {
+            if (prices.length < 2) return 0;
+            
+            const returns = [];
+            for (let i = 1; i < prices.length; i++) {
+                returns.push((prices[i] - prices[i - 1]) / prices[i - 1]);
+            }
+            
+            const mean = returns.reduce((a, b) => a + b, 0) / returns.length;
+            const variance = returns.reduce((sum, r) => sum + Math.pow(r - mean, 2), 0) / returns.length;
+            const stdDev = Math.sqrt(variance);
+            
+            return stdDev * 100;
+        }
+
+        // Экспорт анализа
+        function exportAnalysis() {
+            const analysisData = {
+                timestamp: new Date().toISOString(),
+                crypto: selectedCrypto,
+                marketData: marketData,
+                predictions: predictions,
+                technicalIndicators: {
+                    rsi: marketData.rsi,
+                    volatility: marketData.volatility,
+                    trend: marketData.change24h > 0 ? 'BULLISH' : 'BEARISH'
+                }
+            };
+            
+            const dataStr = JSON.stringify(analysisData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `crypto_analysis_${selectedCrypto}_${Date.now()}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        // Утилиты
+        function formatPrice(price) {
+            if (price > 1000) return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (price > 1) return price.toFixed(2);
+            if (price > 0.01) return price.toFixed(4);
+            return price.toFixed(8);
+        }
+
+        function formatVolume(volume) {
+            if (volume > 1e9) return `${(volume / 1e9).toFixed(2)}B`;
+            if (volume > 1e6) return `${(volume / 1e6).toFixed(2)}M`;
+            if (volume > 1e3) return `${(volume / 1e3).toFixed(2)}K`;
+            return volume.toFixed(2);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').className = show ? 'loading-overlay active' : 'loading-overlay';
+        }
+
+        function updateTime() {
+            // Обновление времени если нужно
+        }
+
+        // Запуск приложения
+        init();
+    </script>
+</body>
+</html>

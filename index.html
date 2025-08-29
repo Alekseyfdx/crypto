@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 CryptoPredict Pro - AI Trading System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🚀 CryptoPredict Pro</h1>
+            <p>Ваш личный AI-аналитик для торговли</p>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard">
+            <!-- Stats Grid -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Текущая цена BTC</div>
+                    <div id="currentPrice" class="stat-value">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Прогноз точности</div>
+                    <div id="accuracy" class="stat-value text-blue-400">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Активные сигналы</div>
+                    <div id="activeSignals" class="stat-value text-purple-400">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Индекс страха/жадности</div>
+                    <div id="fearGreed" class="stat-value text-yellow-400">--</div>
+                </div>
+            </section>
+
+            <!-- Chart & AI Analysis -->
+            <section class="main-content">
+                <div class="chart-section">
+                    <h2>Прогноз цены</h2>
+                    <div class="chart-container">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+                <div class="ai-analysis-section">
+                    <h2>AI-Анализ рынка</h2>
+                    <div id="analysisOutput" class="analysis-output">
+                        Здесь появится подробный AI-анализ.
+                    </div>
+                    <!-- New buttons for additional AI features -->
+                    <div class="action-buttons-container">
+                        <button id="runAnalysisBtn" class="action-btn animate-pulse">
+                            <span id="btnText">Запустить ✨AI-анализ</span>
+                            <div id="btnSpinner" class="spinner hidden"></div>
+                        </button>
+                        <button id="explainPredictionBtn" class="action-btn">
+                            Объяснить ✨прогноз
+                        </button>
+                        <button id="summarizeNewsBtn" class="action-btn">
+                            Обобщить ✨новости
+                        </button>
+                        <button id="tradingSignalBtn" class="action-btn">
+                            Получить ✨торговый сигнал
+                        </button>
+                        <button id="speakAnalysisBtn" class="action-btn">
+                            Озвучить ✨анализ
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Messages -->
+    <div id="messageModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div id="modalText"></div>
+            <button class="modal-close-btn">Закрыть</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
